@@ -53,7 +53,7 @@ app.get('/api/news', async (req, res) => {
     const chooseLocation = (text: string) => {
       const normalized = text.toLowerCase();
       const matched = HOTSPOTS.find((hotspot) => hotspot.keywords.some((keyword) => normalized.includes(keyword)));
-      return matched?.coords ?? HOTSPOTS[Math.floor(Math.random() * HOTSPOTS.length)].coords;
+      return matched?.coords ?? null;
     };
 
     const feedItems = feed.items.slice(0, 50).map((item, index) => {
