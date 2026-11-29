@@ -32,6 +32,7 @@ The project explores how public news feeds, data processing, and geospatial visu
 ## Features
 
 - **Global map interface** — explore reports through an interactive Leaflet map with a dark Carto basemap.
+- **Honest location handling** — reports without a matched hotspot remain visible in the feed but are not assigned fabricated map coordinates.
 - **RSS ingestion** — retrieve current entries from the BBC World RSS feed through the backend.
 - **Keyword classification** — classify reports as `cyber`, `protest`, or `conflict`.
 - **Severity labels** — apply heuristic `critical`, `high`, or `medium` labels based on configured keywords.
@@ -220,7 +221,7 @@ These methods are intentionally lightweight and should be treated as demonstrati
 Potential next steps:
 
 - [ ] Add configurable RSS sources and source attribution.
-- [ ] Replace random fallback coordinates with an explicit `unknown location` state.
+- [x] Replace random fallback coordinates with an explicit `unknown location` state.
 - [ ] Improve entity extraction and location resolution.
 - [ ] Add timestamps, date-range filters, and automatic refresh.
 - [ ] Add deduplication across feeds.
