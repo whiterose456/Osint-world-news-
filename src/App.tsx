@@ -57,12 +57,6 @@ const parseText = (html: string) => {
   return parser.parseFromString(html, 'text/html').body.textContent || '';
 };
 
-const matchHotspot = (text: string) => {
-  const normalized = text.toLowerCase();
-  const match = HOTSPOTS.find((hotspot) => hotspot.keywords.some((keyword) => normalized.includes(keyword)));
-  return match?.coords ?? HOTSPOTS[Math.floor(Math.random() * HOTSPOTS.length)].coords;
-};
-
 interface NewsItem {
   id: string;
   title: string;
