@@ -41,7 +41,7 @@ These labels are simple string-matching outputs. They are not model predictions 
 
 The backend compares the combined title and summary against a static list of hotspot keywords. The first matching hotspot supplies the coordinates.
 
-If no keyword matches, the current implementation chooses a random hotspot. This is a known limitation: the displayed marker may not represent the event's actual location. A future implementation should return a nullable location and display unlocated reports separately.
+If no keyword matches, the API returns `location: null`. The report remains available in the feed, but the client does not render a map marker or attempt to fly the map to it. The detail panel labels the location as `Unknown · not mapped`. A matched hotspot is still only an approximate text-to-hotspot association, not verified geolocation.
 
 ## Client state
 
