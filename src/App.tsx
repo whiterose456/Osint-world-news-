@@ -72,7 +72,7 @@ interface NewsItem {
   pubDate: string;
   type: 'conflict' | 'cyber' | 'protest';
   severity: 'critical' | 'high' | 'medium';
-  location: [number, number];
+  location: [number, number] | null;
 }
 
 const FlyToMarker = ({ location }: { location: [number, number] | null }) => {
@@ -276,23 +276,25 @@ const App = () => {
                 url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
               />
 
-              {filteredNews.map((item) => (
-                <Marker
-                  key={item.id}
-                  position={item.location}
-                  icon={defaultIcon}
-                  eventHandlers={{ click: () => setSelected(item) }}
-                >
-                  <Popup>
-                    <div className="max-w-xs">
-                      <h3 className="text-sm font-semibold">{item.title}</h3>
-                      <p className="mt-1 text-xs text-slate-600">{item.summary}</p>
-                    </div>
-                  </Popup>
-                </Marker>
-              ))}
+              {filteredNews.map((item) =>
+                item.location ? (
+                  <Marker
+                    key={item.id}
+                    position={item.location}
+                    icon={defaultIcon}
+                    eventHandlers={{ click: () => setSelected(item) }}
+                  >
+                    <Popup>
+                      <div className="max-w-xs">
+                        <h3 className="text-sm font-semibold">{item.title}</h3>
+                        <p className="mt-1 text-xs text-slate-600">{item.summary}</p>
+                      </div>
+                    </Popup>
+                  </Marker>
+                ) : null
+              )}
 
-              {selected && <FlyToMarker location={selected.location} />}
+              {selected?.location && <FlyToMarker location={selected.location} />}
             </MapContainer>
 
             {selected && (
@@ -311,6 +313,10 @@ const App = () => {
                   <div className="rounded-3xl border border-slate-800 bg-slate-900/90 px-4 py-3">
                     <p className="text-[11px] uppercase tracking-[0.2em] text-slate-500">Published</p>
                     <p className="mt-2 text-slate-100">{selected.pubDate}</p>
+                  </div>
+                  <div className="rounded-3xl border border-slate-800 bg-slate-900/90 px-4 py-3">
+                    <p className="text-[11px] uppercase tracking-[0.2em] text-slate-500">Location status</p>
+                    <p className="mt-2 text-slate-100">{selected.location ? 'Hotspot match · approximate' : 'Unknown · not mapped'}</p>
                   </div>
                 </div>
                 <a
