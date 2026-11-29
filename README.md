@@ -32,6 +32,7 @@ The project explores how public news feeds, data processing, and geospatial visu
 ## Features
 
 - **Global map interface** — explore reports through an interactive Leaflet map with a dark Carto basemap.
+- **Honest location handling** — unmatched reports remain in the feed without being assigned fabricated map coordinates.
 - **Honest location handling** — reports without a matched hotspot remain visible in the feed but are not assigned fabricated map coordinates.
 - **RSS ingestion** — retrieve current entries from the BBC World RSS feed through the backend.
 - **Keyword classification** — classify reports as `cyber`, `protest`, or `conflict`.
@@ -203,7 +204,7 @@ The backend currently uses keyword matching rather than a machine-learning model
 
 - **Category:** terms related to cybersecurity, demonstrations, and conflict determine the report type.
 - **Severity:** configured keywords determine the severity label.
-- **Location:** report text is checked against a fixed list of city/country hotspots. If no hotspot matches, the current implementation chooses a fallback hotspot at random.
+- **Location:** report text is checked against a fixed list of city/country hotspots. If no hotspot matches, the API returns `location: null`; the report stays in the feed but is not placed on the map.
 
 These methods are intentionally lightweight and should be treated as demonstration logic. A keyword match does not establish the actual event location, the credibility of a report, or the real-world severity of an incident.
 
