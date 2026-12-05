@@ -1,6 +1,6 @@
 # OSINT World News
 
-A full-stack global news monitoring dashboard that combines RSS ingestion, lightweight keyword-based classification, and an interactive Leaflet map. The interface presents BBC World RSS headlines as filterable reports and plots each item against a set of predefined geographic hotspots.
+A full-stack global news monitoring dashboard that combines RSS ingestion, lightweight keyword-based classification, and an interactive Leaflet map. The interface presents BBC World RSS headlines as filterable reports and plots each item against a set of predefined geographic hotspotss
 
 <p align="center">
   <a href="https://osint-world-news.vercel.app"><strong>Live Demo</strong></a>
