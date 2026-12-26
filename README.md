@@ -101,7 +101,7 @@ Osint-world-news-/
 └── vite.config.ts
 ```
 
-See [Architecture](docs/ARCHITECTURE.md) for the request lifecycle and [Signal Analysis](docs/SIGNAL-ANALYSIS.md) for a suggested analyst workflow.
+See [Architecture](docs/ARCHITECTURE.md) for the request lifecycle, [Signal Analysis](docs/SIGNAL-ANALYSIS.md) for the analytical framework, and [Analyst Workflow](docs/ANALYST-WORKFLOW.md) for a practical review checklist.
 
 ## Getting started
 
