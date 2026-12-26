@@ -30,11 +30,11 @@ app.get('/api/news', async (_req, res) => {
       { coords: [30.0444, 31.2357], keywords: ['cairo', 'egypt', 'egyptian'] }
     ];
 
-    // Match complete words/phrases to avoid accidental substring hits (for example, "us" inside "business").
+    // Match complete words/phrases to avoid accidental substring hits.
     const containsTerm = (text: string, term: string) => {
       const normalizedText = text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
       const normalizedTerm = term.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-      return (\` \${normalizedText} \`).includes(\` \${normalizedTerm} \`);
+      return (' ' + normalizedText + ' ').includes(' ' + normalizedTerm + ' ');
     };
 
     const hasAnyTerm = (text: string, terms: string[]) =>
@@ -68,10 +68,10 @@ app.get('/api/news', async (_req, res) => {
     const feedItems = feed.items.slice(0, 50).map((item, index) => {
       const title = safeText(item.title ?? 'Untitled report');
       const summary = safeText(item.contentSnippet ?? item.content ?? item.summary ?? '');
-      const text = \`\${title} \${summary}\`.toLowerCase();
+      const text = (title + ' ' + summary).toLowerCase();
 
       return {
-        id: item.guid ?? item.link ?? \`\${title}-\${item.isoDate ?? item.pubDate ?? index}\`,
+        id: item.guid ?? item.link ?? (title + '-' + (item.isoDate ?? item.pubDate ?? index)),
         title,
         summary: summary.slice(0, 160),
         link: item.link ?? '#',
@@ -92,5 +92,5 @@ app.get('/api/news', async (_req, res) => {
 
 const PORT = process.env.PORT ? Number(process.env.PORT) : 4000;
 app.listen(PORT, () => {
-  console.log(\`OSINT server running on http://localhost:\${PORT}\`);
+  console.log('OSINT server running on port ' + PORT);
 });
