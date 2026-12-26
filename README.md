@@ -1,6 +1,6 @@
 # OSINT World News
 
-A full-stack global news monitoring dashboard that combines RSS ingestion, lightweight keyword-based classification, and an interactive Leaflet map. The interface presents BBC World RSS headlines as filterable reports and plots each item against a set of predefined geographic hotspotss
+A lightweight global news-monitoring dashboard that turns public RSS headlines into a searchable feed and an interactive map. It combines an Express ingestion API, transparent keyword-based triage, and Leaflet geospatial visualization.
 
 <p align="center">
   <a href="https://osint-world-news.vercel.app"><strong>Live Demo</strong></a>
@@ -17,105 +17,100 @@ A full-stack global news monitoring dashboard that combines RSS ingestion, light
 
 ---
 
-## Overview
+## What it does
 
-OSINT World News is an experimental news-awareness dashboard built around a simple pipeline:
+OSINT World News is an experimental situational-awareness interface. Its current pipeline is intentionally small and explainable:
 
-1. The Express server retrieves the BBC World RSS feed.
-2. RSS entries are normalized into a compact report format.
-3. Keyword rules assign each report a broad category and severity label.
-4. A hotspot-matching heuristic assigns approximate map coordinates.
-5. The React client displays the reports in a searchable feed and on an interactive world map.
+1. The Express API retrieves the BBC World RSS feed.
+2. Feed entries are normalized into report objects with source links and publication dates.
+3. Keyword rules assign a broad topic and a triage label.
+4. A static hotspot matcher looks for place-related terms in the headline and summary.
+5. The React dashboard presents reports in a filterable feed and maps only reports with a hotspot match.
 
-The project explores how public news feeds, data processing, and geospatial visualization can be combined in one interface.
+The dashboard is a news-monitoring aid, not an intelligence assessment or a claim-verification system.
 
 ## Features
 
-- **Global map interface** — explore reports through an interactive Leaflet map with a dark Carto basemap.
-- **Honest location handling** — unmatched reports remain in the feed without being assigned fabricated map coordinates.
-- **Honest location handling** — reports without a matched hotspot remain visible in the feed but are not assigned fabricated map coordinates.
-- **RSS ingestion** — retrieve current entries from the BBC World RSS feed through the backend.
-- **Keyword classification** — classify reports as `cyber`, `protest`, or `conflict`.
-- **Severity labels** — apply heuristic `critical`, `high`, or `medium` labels based on configured keywords.
-- **Search and filtering** — filter by headline, summary, source, category, and severity.
-- **Report selection** — select a feed item or map marker to inspect its summary and open the original article.
-- **Manual refresh** — request the latest feed data from the UI.
-- **Responsive dark UI** — built with React, Tailwind CSS, and Lucide icons.
+- **Live RSS ingestion** from the BBC World feed through the backend.
+- **Interactive world map** using Leaflet and Carto's dark basemap.
+- **Search and filters** for headline, summary, source, category, and triage label.
+- **Report details** with publication metadata and a link to the original article.
+- **Transparent heuristic labels** for cyber, protest, and conflict topics, plus critical/high/medium triage.
+- **Conservative location handling:** unmatched reports stay in the feed with no map marker.
+- **Manual refresh** and a last-updated indicator.
+- **Responsive dark interface** built with React and Tailwind CSS.
 
 ## Preview
 
 Live application: **[osint-world-news.vercel.app](https://osint-world-news.vercel.app)**
 
-> The map coordinates and classification labels are heuristic estimates, not verified intelligence assessments. See [Limitations](#limitations).
+> Map locations are approximate hotspot matches. Category and triage labels are keyword-based. Neither should be treated as verified facts.
 
-## Tech Stack
+## Tech stack
 
-| Layer | Technology | Role |
+| Layer | Technology | Purpose |
 |---|---|---|
-| Frontend | React 19, TypeScript | UI and application state |
-| Build tooling | Vite 5 | Development server and production build |
-| Styling | Tailwind CSS 3 | Layout and visual design |
+| Frontend | React 19, TypeScript | UI and client state |
+| Build tooling | Vite 5 | Development and production builds |
+| Styling | Tailwind CSS 3 | Interface styling |
 | Mapping | Leaflet, React Leaflet | Interactive map and markers |
-| Map tiles | Carto dark basemap | Map visualization |
-| Icons | Lucide React | Interface icons |
+| Map tiles | Carto dark basemap | Map rendering |
 | Backend | Node.js, Express | RSS API |
-| Feed parsing | rss-parser | Parse BBC World RSS |
-| Development | tsx, concurrently | Run TypeScript server and client together |
+| Feed parsing | rss-parser | RSS normalization |
+| Development | tsx, concurrently | Run server and client together |
 
 ## Architecture
 
 ```text
-BBC World RSS
-     |
-     v
-Express API (GET /api/news)
-     |
-     +--> Parse RSS entries
-     +--> Normalize title and summary
-     +--> Keyword-based category/severity
-     +--> Match text to predefined hotspots
-     |
-     v
-JSON response
-     |
-     v
-React + TypeScript client
-     |
-     +--> Search and filters
-     +--> News report list
-     +--> Leaflet markers and popups
-     +--> Selected report panel
+BBC World RSS (HTTPS)
+        |
+        v
+Express API — GET /api/news
+        |
+        +--> Parse up to 50 feed entries
+        +--> Normalize title, summary, link and date
+        +--> Apply keyword topic and triage labels
+        +--> Match known place terms to approximate hotspots
+        |
+        v
+JSON reports
+        |
+        v
+React + TypeScript dashboard
+        |
+        +--> Search and filters
+        +--> Report list and detail panel
+        +--> Leaflet map markers for matched locations
 ```
 
-### Project structure
+### Repository layout
 
 ```text
 Osint-world-news-/
+├── docs/
+│   ├── ARCHITECTURE.md
+│   └── SIGNAL-ANALYSIS.md
+├── server/
+│   └── index.ts
+├── src/
+│   ├── App.tsx
+│   ├── main.tsx
+│   └── index.css
 ├── index.html
 ├── package.json
-├── package-lock.json
-├── vite.config.ts
-├── tailwind.config.js
-├── postcss.config.js
-├── tsconfig.json
-├── server/
-│   └── index.ts          # Express RSS endpoint and enrichment logic
-└── src/
-    ├── App.tsx            # Dashboard, filters, feed, and map
-    ├── main.tsx           # React entry point
-    └── index.css          # Global styles and Leaflet theme
+└── vite.config.ts
 ```
 
-For a deeper explanation of the data flow and current design decisions, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+See [Architecture](docs/ARCHITECTURE.md) for the request lifecycle and [Signal Analysis](docs/SIGNAL-ANALYSIS.md) for a suggested analyst workflow.
 
-## Getting Started
+## Getting started
 
-### Prerequisites
+### Requirements
 
 - Node.js 20 or later recommended
 - npm
 
-### Installation
+### Install
 
 ```bash
 git clone https://github.com/whiterose456/Osint-world-news-.git
@@ -125,58 +120,50 @@ npm install
 
 ### Run locally
 
-Start the frontend and backend together:
-
 ```bash
 npm run dev
 ```
 
-Then open [http://localhost:5173](http://localhost:5173).
+Open [http://localhost:5173](http://localhost:5173). Vite serves the frontend and proxies `/api` requests to the Express server on port 4000.
 
-The Vite development server proxies requests from `/api` to the Express server at `http://localhost:4000`.
-
-### Run services separately
-
-Terminal 1 — backend:
+To run the services separately:
 
 ```bash
+# Terminal 1 — API
 npm run dev:server
-```
 
-Terminal 2 — frontend:
-
-```bash
+# Terminal 2 — frontend
 npm run dev:client
 ```
 
-## Available Scripts
+## Available scripts
 
 | Command | Description |
 |---|---|
 | `npm install` | Install dependencies |
 | `npm run dev` | Run frontend and backend concurrently |
 | `npm run dev:client` | Start the Vite development server |
-| `npm run dev:server` | Start the Express server with tsx watch mode |
+| `npm run dev:server` | Start the Express server in watch mode |
 | `npm run build` | Build the frontend for production |
 | `npm run preview` | Preview the production build |
 
-## API
+## API reference
 
 ### `GET /api/news`
 
-Fetches and parses the configured BBC World RSS feed.
+Fetches the configured BBC World RSS feed and returns up to 50 normalized reports.
 
-A successful response is an array of report objects:
+Example response:
 
 ```json
 [
   {
-    "id": "0-0000000000000",
+    "id": "feed-item-id",
     "title": "Example headline",
     "summary": "A short article summary.",
     "link": "https://www.bbc.com/news/",
     "source": "BBC News",
-    "pubDate": "Example publication date",
+    "pubDate": "Publication date from RSS",
     "type": "conflict",
     "severity": "medium",
     "location": [51.5074, -0.1278]
@@ -184,65 +171,61 @@ A successful response is an array of report objects:
 ]
 ```
 
-| Field | Description |
+| Field | Meaning |
 |---|---|
 | `id` | Identifier generated for the feed item |
 | `title` | RSS headline |
-| `summary` | Sanitized and truncated summary |
+| `summary` | Sanitized, truncated feed summary |
 | `link` | Original article URL |
 | `source` | RSS feed title |
 | `pubDate` | Publication date supplied by the feed |
-| `type` | Heuristic category: `cyber`, `protest`, or `conflict` |
-| `severity` | Heuristic label: `critical`, `high`, or `medium` |
-| `location` | Approximate latitude/longitude pair |
+| `type` | Heuristic topic: `cyber`, `protest`, or `conflict` |
+| `severity` | Heuristic triage label: `critical`, `high`, or `medium` |
+| `location` | Approximate hotspot coordinates, or `null` when unmatched |
 
-If the feed cannot be retrieved or parsed, the endpoint responds with HTTP 500 and an error message.
+If the upstream feed cannot be retrieved or parsed, the API returns HTTP 500 with an error response.
 
-## Classification and Geolocation
+## Classification and location methodology
 
-The backend currently uses keyword matching rather than a machine-learning model or a dedicated geocoding service.
+The current enrichment is deterministic keyword matching—not machine learning, entity resolution, or a dedicated geocoding service.
 
-- **Category:** terms related to cybersecurity, demonstrations, and conflict determine the report type.
-- **Severity:** configured keywords determine the severity label.
-- **Location:** report text is checked against a fixed list of city/country hotspots. If no hotspot matches, the API returns `location: null`; the report stays in the feed but is not placed on the map.
+- **Topic:** configured terms classify reports as cyber, protest, or conflict (the fallback category).
+- **Triage label:** configured terms assign critical, high, or medium. This is not a validated risk score.
+- **Location:** the headline and summary are checked against a static list of hotspot keywords. The first match supplies approximate coordinates.
+- **Unknown location:** when no hotspot matches, `location` is `null`. The report remains visible in the feed but is not plotted on the map.
 
-These methods are intentionally lightweight and should be treated as demonstration logic. A keyword match does not establish the actual event location, the credibility of a report, or the real-world severity of an incident.
+A country or city mention does not necessarily identify where an event occurred. A future version should use contextual entity extraction and geocoding before presenting a location as more than an approximate text match.
 
-## Limitations
+## Limitations and responsible use
 
-- The current ingestion source is the BBC World RSS feed; it is not yet a multi-source aggregator.
-- Classification is rule-based and can produce false positives or miss relevant stories.
-- Geographic placement is approximate. Unmatched stories are assigned a random fallback hotspot, so a marker must not be interpreted as a confirmed event location.
-- Severity labels are interface aids, not validated risk scores.
-- Feed availability depends on the external RSS provider and network access.
-- The dashboard does not independently verify claims or provide professional threat intelligence.
+- Only one RSS source is currently ingested.
+- Keyword classification can produce false positives and false negatives.
+- The first matching hotspot may not be the actual event location.
+- Severity labels are triage hints, not validated risk assessments.
+- The feed may be delayed, updated, removed, or temporarily unavailable.
+- The dashboard does not independently verify claims, establish source credibility, or provide professional threat intelligence.
+
+Always open the original reporting, check timestamps, seek independent corroboration, and distinguish confirmed facts from allegations or analysis. See [docs/SIGNAL-ANALYSIS.md](docs/SIGNAL-ANALYSIS.md).
 
 ## Roadmap
 
-Potential next steps:
+- [ ] Add configurable RSS sources with clear source attribution.
+- [ ] Deduplicate stories and cluster reports describing the same event.
+- [ ] Extract entities and resolve locations with explicit confidence levels.
+- [ ] Add date-range filtering and automatic refresh.
+- [ ] Add source provenance and corroboration indicators.
+- [ ] Add automated tests for parsing, classification, and API behavior.
+- [ ] Improve API error states and deployment documentation.
+- [ ] Add an event timeline and analyst notes.
 
-- [ ] Add configurable RSS sources and source attribution.
-- [x] Replace random fallback coordinates with an explicit `unknown location` state.
-- [ ] Improve entity extraction and location resolution.
-- [ ] Add timestamps, date-range filters, and automatic refresh.
-- [ ] Add deduplication across feeds.
-- [ ] Introduce source reliability metadata and links to original reporting.
-- [ ] Add automated tests for parsing, classification, and API responses.
-- [ ] Improve API error states and loading feedback.
-- [ ] Add deployment documentation for the frontend and backend services..
+## Contributing and security
 
-## Contributing
-
-Contributions, bug reports, and suggestions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
-
-## Security
-
-Please do not submit credentials, private feed URLs, or sensitive information in issues. See [SECURITY.md](SECURITY.md) for responsible reporting guidance.
+Contributions and bug reports are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. For security concerns, see [SECURITY.md](SECURITY.md).
 
 ## License
 
-No license file is currently included in this repository. Unless a license is added, reuse and redistribution are not granted by this README.
+No license file is currently included. Unless a license is added, reuse and redistribution are not granted by this README.
 
 ---
 
-**Built as an experimental project exploring open-source information, news processing, and geospatial visualization.**
+**An experimental project exploring open-source news monitoring, transparent triage heuristics, and geospatial visualization.**
