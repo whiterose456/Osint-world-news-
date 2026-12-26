@@ -13,26 +13,28 @@ app.get('/api/news', async (_req, res) => {
     const feed = await parser.parseURL('https://feeds.bbci.co.uk/news/world/rss.xml');
 
     const HOTSPOTS = [
-      { name: 'Washington D.C.', coords: [38.9072, -77.0369], keywords: ['washington', 'white house', 'pentagon', 'america', 'united states'] },
-      { name: 'London', coords: [51.5074, -0.1278], keywords: ['london', 'united kingdom', 'britain', 'british', 'england'] },
-      { name: 'Moscow', coords: [55.7558, 37.6173], keywords: ['moscow', 'russia', 'kremlin', 'putin', 'russian'] },
-      { name: 'Beijing', coords: [39.9042, 116.4074], keywords: ['beijing', 'china', 'chinese', 'xi jinping'] },
-      { name: 'Tokyo', coords: [35.6762, 139.6503], keywords: ['tokyo', 'japan', 'japanese'] },
-      { name: 'Berlin', coords: [52.5200, 13.4050], keywords: ['berlin', 'germany', 'german'] },
-      { name: 'Paris', coords: [48.8566, 2.3522], keywords: ['paris', 'france', 'french'] },
-      { name: 'New Delhi', coords: [28.6139, 77.2090], keywords: ['new delhi', 'india', 'indian'] },
-      { name: 'Kyiv', coords: [50.4501, 30.5234], keywords: ['kyiv', 'kiev', 'ukraine', 'ukrainian'] },
-      { name: 'Tehran', coords: [35.6892, 51.3890], keywords: ['tehran', 'iran', 'persian'] },
-      { name: 'Jerusalem', coords: [31.7683, 35.2137], keywords: ['jerusalem', 'israel', 'palestine', 'gaza'] },
-      { name: 'Taipei', coords: [25.0330, 121.5654], keywords: ['taipei', 'taiwan'] },
-      { name: 'Seoul', coords: [37.5665, 126.9780], keywords: ['seoul', 'south korea', 'north korea', 'korean'] },
-      { name: 'Brussels', coords: [50.8503, 4.3517], keywords: ['brussels', 'european union'] },
-      { name: 'Cairo', coords: [30.0444, 31.2357], keywords: ['cairo', 'egypt', 'egyptian'] }
+      { coords: [38.9072, -77.0369], keywords: ['washington', 'white house', 'pentagon', 'america', 'united states'] },
+      { coords: [51.5074, -0.1278], keywords: ['london', 'united kingdom', 'britain', 'british', 'england'] },
+      { coords: [55.7558, 37.6173], keywords: ['moscow', 'russia', 'kremlin', 'putin', 'russian'] },
+      { coords: [39.9042, 116.4074], keywords: ['beijing', 'china', 'chinese', 'xi jinping'] },
+      { coords: [35.6762, 139.6503], keywords: ['tokyo', 'japan', 'japanese'] },
+      { coords: [52.5200, 13.4050], keywords: ['berlin', 'germany', 'german'] },
+      { coords: [48.8566, 2.3522], keywords: ['paris', 'france', 'french'] },
+      { coords: [28.6139, 77.2090], keywords: ['new delhi', 'india', 'indian'] },
+      { coords: [50.4501, 30.5234], keywords: ['kyiv', 'kiev', 'ukraine', 'ukrainian'] },
+      { coords: [35.6892, 51.3890], keywords: ['tehran', 'iran', 'persian'] },
+      { coords: [31.7683, 35.2137], keywords: ['jerusalem', 'israel', 'palestine', 'gaza'] },
+      { coords: [25.0330, 121.5654], keywords: ['taipei', 'taiwan'] },
+      { coords: [37.5665, 126.9780], keywords: ['seoul', 'south korea', 'north korea', 'korean'] },
+      { coords: [50.8503, 4.3517], keywords: ['brussels', 'european union'] },
+      { coords: [30.0444, 31.2357], keywords: ['cairo', 'egypt', 'egyptian'] }
     ];
 
+    // Match complete words/phrases to avoid accidental substring hits (for example, "us" inside "business").
     const containsTerm = (text: string, term: string) => {
-      const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}($|[^\\p{L}\\p{N}])`, 'u').test(text);
+      const normalizedText = text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      const normalizedTerm = term.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      return (\` \${normalizedText} \`).includes(\` \${normalizedTerm} \`);
     };
 
     const hasAnyTerm = (text: string, terms: string[]) =>
@@ -53,13 +55,12 @@ app.get('/api/news', async (_req, res) => {
     const safeText = (text = '') =>
       text
         .replace(/<[^>]+>/g, ' ')
-        .replace(/\\s+/g, ' ')
+        .replace(/\s+/g, ' ')
         .trim();
 
     const chooseLocation = (text: string) => {
-      const normalized = text.toLowerCase();
       const matched = HOTSPOTS.find((hotspot) =>
-        hotspot.keywords.some((keyword) => containsTerm(normalized, keyword))
+        hotspot.keywords.some((keyword) => containsTerm(text, keyword))
       );
       return matched?.coords ?? null;
     };
@@ -67,10 +68,10 @@ app.get('/api/news', async (_req, res) => {
     const feedItems = feed.items.slice(0, 50).map((item, index) => {
       const title = safeText(item.title ?? 'Untitled report');
       const summary = safeText(item.contentSnippet ?? item.content ?? item.summary ?? '');
-      const text = `${title} ${summary}`.toLowerCase();
+      const text = \`\${title} \${summary}\`.toLowerCase();
 
       return {
-        id: item.guid ?? item.link ?? `${title}-${item.isoDate ?? item.pubDate ?? index}`,
+        id: item.guid ?? item.link ?? \`\${title}-\${item.isoDate ?? item.pubDate ?? index}\`,
         title,
         summary: summary.slice(0, 160),
         link: item.link ?? '#',
@@ -91,5 +92,5 @@ app.get('/api/news', async (_req, res) => {
 
 const PORT = process.env.PORT ? Number(process.env.PORT) : 4000;
 app.listen(PORT, () => {
-  console.log(`OSINT server running on http://localhost:${PORT}`);
+  console.log(\`OSINT server running on http://localhost:\${PORT}\`);
 });
