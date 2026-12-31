@@ -1,19 +1,23 @@
-# Intelligence Signal Analysis Framework
+# Signal Analysis Framework
 
-This document describes a lightweight analyst workflow for turning news reports into **signals worth monitoring**. It is designed to complement the dashboard's existing keyword labels—not to treat headlines as verified intelligence.
+## Purpose and scope
 
-## 1. Event, signal, and trend
+This document proposes a human-led framework for reviewing news reports and identifying developments that may deserve continued monitoring. It complements the dashboard's current keyword labels; it does **not** describe an automated scoring feature that is already implemented.
 
-- **Report:** one item from a news source.
-- **Event:** multiple reports describing the same underlying occurrence.
+The application currently retrieves one RSS feed and adds simple topic, triage, and approximate hotspot labels. The dimensions and scoring method below are an analyst workflow proposal only.
+
+## 1. Report, event, signal, and trend
+
+- **Report:** one article or feed item from a publisher.
+- **Event:** an underlying occurrence that may be described by several reports.
 - **Signal:** an event or pattern that may indicate a meaningful change.
 - **Trend:** multiple related signals evolving over time.
 
-A single dramatic headline is not automatically a strong signal. Repetition, independent corroboration, context, and change over time matter.
+A dramatic headline is not automatically a strong signal. Context, independent corroboration, and change over time matter.
 
-## 2. Signal dimensions
+## 2. Review dimensions
 
-Review each event across these dimensions. Use a qualitative rating (Low / Moderate / High) and record the evidence supporting it.
+Review an event across these dimensions. Use qualitative ratings (Low / Moderate / High) and record the evidence behind each judgment.
 
 | Dimension | Analyst question |
 |---|---|
@@ -23,13 +27,13 @@ Review each event across these dimensions. Use a qualitative rating (Low / Moder
 | Confidence | How well is the report corroborated and sourced? |
 | Exposure | What systems, populations, regions, or sectors could be affected? |
 
-Keep **impact** separate from **confidence**: a high-impact claim with low confidence should be surfaced for verification, not presented as established fact.
+Keep **impact** separate from **confidence**. A potentially high-impact claim with low confidence may deserve verification, but it should not be presented as an established fact.
 
-## 3. Suggested triage score
+## 3. Optional prioritization heuristic
 
-A transparent prioritization score can help decide what an analyst reviews first. This is an illustrative heuristic, not a validated risk model.
+The following illustrative score can help an analyst prioritize review. It is not used by the current application and has not been validated as a risk model.
 
-Assign each dimension a score from 1 to 5:
+Assign a score from 1 to 5 to each dimension:
 
 - Impact (I)
 - Novelty (N)
@@ -38,81 +42,86 @@ Assign each dimension a score from 1 to 5:
 
 Suggested formula:
 
-`Signal Priority = 0.35I + 0.25N + 0.20M + 0.20C`
+`Priority = 0.35I + 0.25N + 0.20M + 0.20C`
 
-The resulting score is between 1 and 5. Suggested triage bands:
+The result ranges from 1 to 5.
 
-| Score | Triage | Meaning |
+| Score | Suggested review priority | Interpretation |
 |---|---|---|
-| 1.0–2.0 | Routine | Monitor through normal feed review |
-| 2.1–3.0 | Watch | Keep an eye on updates or corroboration |
+| 1.0–2.0 | Routine | Monitor through normal review |
+| 2.1–3.0 | Watch | Look for updates or corroboration |
 | 3.1–4.0 | Elevated | Review sources and related events |
-| 4.1–5.0 | Priority | Prompt analyst review; do not imply certainty |
+| 4.1–5.0 | Priority | Prompt analyst review; certainty is not implied |
 
-Do not calculate a score if evidence is too sparse. Mark the event **Insufficient information** instead.
+Do not calculate a score when evidence is too sparse. Record **Insufficient information** instead. A numerical score should never replace the underlying evidence or analyst judgment.
 
 ## 4. Corroboration and source hygiene
 
-Before treating an event as a signal:
+Before treating a report as a meaningful signal:
 
-1. Open the original article; do not rely only on the feed snippet.
-2. Check publication time, update time, and whether the article is describing a new event or an older one.
-3. Look for corroboration from independent sources. Several outlets repeating the same wire report do not necessarily count as independent confirmation.
+1. Open the original article rather than relying only on the RSS snippet.
+2. Check publication time, update time, and whether the article describes a new development or an older event.
+3. Seek corroboration from independent sources. Several publishers repeating the same wire report do not necessarily provide independent confirmation.
 4. Separate confirmed details from allegations, estimates, and analysis.
-5. Note source limitations, access restrictions, and missing context.
-6. Preserve links and timestamps so another analyst can reproduce the assessment.
+5. Record source limitations, access restrictions, and missing context.
+6. Preserve article links and timestamps so another reviewer can reproduce the assessment.
 
-A source count is not a credibility score. Evaluate independence, provenance, reporting method, and transparency.
+A source count is not a credibility score. Consider provenance, independence, reporting method, and transparency.
 
-## 5. Event clustering and change detection
+## 5. Event grouping and change detection
 
-Reports may be grouped into an event when they share several features:
+Reports may be grouped as one event when they share several features:
 
-- overlapping named entities (people, organizations, locations)
+- overlapping named entities (people, organizations, or locations)
 - similar event descriptions or keywords
 - compatible time windows
-- links to the same underlying incident
+- references to the same underlying incident
 
-After clustering, monitor changes such as:
+After grouping, monitor for changes such as:
 
-- new actors or locations mentioned
-- a change in event frequency
+- new actors or locations
+- changes in reporting frequency
 - movement from statements to reported actions
-- increasing geographic spread
+- wider geographic spread
 - newly reported impact or disruption
-- conflicting reports or corrections
+- conflicting reports, corrections, or retractions
 
-These observations can form a timeline. Avoid interpreting correlation or repeated coverage as proof of causation.
+These observations can form an event timeline. Repeated coverage is not proof of causation or independent confirmation.
 
 ## 6. Location confidence
 
-Geographic placement should carry its own confidence label:
+Keep location confidence separate from confidence in the event itself:
 
-- **Exact:** article explicitly identifies a place and it can be resolved reliably.
-- **Approximate:** a broader area is stated, but precision is limited.
-- **Unconfirmed:** location inferred from context or not reliably resolved.
-- **Unknown:** no defensible location available.
+| Status | Meaning |
+|---|---|
+| Exact | The article explicitly identifies a place and it can be resolved reliably |
+| Approximate | A broader area is stated, but precision is limited |
+| Unconfirmed | Location is inferred from context or cannot yet be resolved reliably |
+| Unknown | No defensible location is available |
 
-Never use a random fallback coordinate. An unknown location is better than a misleading map marker. This framework is especially important when map visualization may influence decisions.
+The current application does not calculate these confidence states. Its marker is based on the first matching static hotspot keyword. Do not treat that marker as an exact or confirmed event location.
+
+An unknown location is better than a misleading map marker.
 
 ## 7. Analyst note template
 
-Copy this template for an event that needs follow-up:
+Use this template when an event needs follow-up:
 
 ```text
 Event:
 First observed:
-Last updated:
+Last reviewed:
 Sources:
 Independent corroboration:
 Location / location confidence:
-What is confirmed:
-What is unconfirmed:
+What is explicitly reported:
+What is independently corroborated:
+What remains disputed or unknown:
 Impact (1–5):
 Novelty (1–5):
 Momentum (1–5):
 Confidence (1–5):
-Signal priority (optional):
+Priority score (optional):
 Why it matters:
 What to monitor next:
 Assessment timestamp:
@@ -120,21 +129,22 @@ Assessment timestamp:
 
 ## 8. Responsible use
 
-- Treat feed classifications and scores as review aids, not automated conclusions.
-- Do not publish personal data or speculate about private individuals.
+- Treat feed classifications and manually assigned scores as review aids, not automated conclusions.
+- Attribute allegations and claims to the sources that report them.
+- Do not publish unnecessary personal data or speculate about private individuals.
 - Do not infer intent from incomplete reporting.
-- Revisit assessments when new evidence arrives; retain corrections and uncertainty.
-- Use this workflow for situational awareness and research, not as a substitute for domain expertise or official guidance.
+- Revisit assessments when new evidence arrives and preserve meaningful corrections.
+- Use this workflow for research and situational awareness, not as a substitute for domain expertise or official guidance.
 
-## 9. How this could be integrated into the dashboard
+## 9. Possible integration with the dashboard
 
-A future **Signals** view could build on the current RSS pipeline:
+A future Signals view could build on the current RSS pipeline:
 
-1. Deduplicate and cluster similar reports into events.
-2. Store event first-seen and last-seen timestamps.
-3. Show corroborating source links and source independence notes.
-4. Display impact, novelty, momentum, and confidence separately.
-5. Let users watch an event and see a chronological update timeline.
-6. Replace random geolocation fallbacks with explicit location-confidence states.
+1. Deduplicate reports and group coverage around events.
+2. Store first-seen and last-seen timestamps.
+3. Display source links and notes about source independence.
+4. Keep impact, novelty, momentum, and confidence as separate fields.
+5. Let users follow an event and review chronological updates.
+6. Replace static hotspot matches with contextual location resolution and explicit confidence states.
 
-The framework should remain explainable: every label or score should show the underlying reports and the reason it was assigned.
+Any future score or label should remain explainable: show the reports and reasoning behind it, and make uncertainty visible.
